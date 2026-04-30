@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dreamweaver
 
-## Getting Started
+A bedtime story generator. Type a description, get back a 4-slide illustrated story narrated in a sleepy voice.
 
-First, run the development server:
+- **Text:** OpenRouter → `openai/gpt-4o-mini`
+- **Images:** OpenAI DALL-E 3 (LumenPro adapter stub for later)
+- **Voice:** browser `speechSynthesis` (default), OpenAI `tts-1` (upgrade)
+
+## Local development
+
+This machine runs Node from `~/.node-portable/`, which isn't on the system PATH. Two options:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Option A — prepend PATH for the install only
+PATH="$HOME/.node-portable/bin:$PATH" npm install
+
+# Option B — call the portable npm directly
+~/.node-portable/bin/npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The `dev`/`build`/`start` scripts invoke `node ./node_modules/next/dist/bin/next` directly, so once dependencies are installed any `npm run dev` works without further PATH gymnastics.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+npm run dev   # http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment
 
-## Learn More
+Copy `.env.example` to `.env.local`. For pure UI work, set `MOCK_AI=1` and leave the keys blank — `/api/generate` returns canned slides + placeholder SVG images. For real generation, fill in `OPENROUTER_API_KEY` and `OPENAI_API_KEY`.
 
-To learn more about Next.js, take a look at the following resources:
+```env
+OPENROUTER_API_KEY=...
+OPENAI_API_KEY=...
+IMAGE_PROVIDER=dalle   # or "lumenpro" once that adapter is wired
+MOCK_AI=               # set to 1 to bypass all paid APIs
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Keys never reach the browser — every external call lives in a Next.js Route Handler.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Cost shape (real mode)
 
-## Deploy on Vercel
+Per story: 1 OpenRouter text call (~$0.001) + 4 DALL-E images (~$0.16) + optional TTS (~$0.01–0.02 per slide).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Per-IP rate limit caps stories at 5/hour in-memory. For multi-instance hosting, swap `app/lib/rateLimit.js` for an Upstash-backed bucket.
