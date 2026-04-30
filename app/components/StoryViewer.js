@@ -2,12 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Slide from './Slide';
-import VoiceToggle from './VoiceToggle';
 import AudioController from './AudioController';
 
 export default function StoryViewer({ story, onRestart }) {
   const [index, setIndex] = useState(0);
-  const [voiceMode, setVoiceMode] = useState('free');
   const [playing, setPlaying] = useState(false);
   const total = story.slides.length;
 
@@ -40,18 +38,6 @@ export default function StoryViewer({ story, onRestart }) {
     return clearAdvanceTimer;
   }, [index]);
 
-  function handleVoiceChange(next) {
-    if (next === voiceMode) return;
-    if (playing) {
-      // Brief stop, then restart in new mode
-      setPlaying(false);
-      setVoiceMode(next);
-      setTimeout(() => setPlaying(true), 60);
-    } else {
-      setVoiceMode(next);
-    }
-  }
-
   function onAudioEnd() {
     setPlaying(false);
     if (index < total - 1) {
@@ -82,8 +68,6 @@ export default function StoryViewer({ story, onRestart }) {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <VoiceToggle mode={voiceMode} onChange={handleVoiceChange} />
-
       <div className="slide-stage">
         <button
           className="nav-chevron prev"
@@ -133,19 +117,14 @@ export default function StoryViewer({ story, onRestart }) {
           className="play-button"
           onClick={() => setPlaying((p) => !p)}
         >
-          {playing ? '⏸  Pause' : '▶  Play'}
+          {playing ? '⏸  Pause' : '▶  Read aloud'}
         </button>
         <button type="button" className="restart-button" onClick={onRestart}>
           Tell another
         </button>
       </div>
 
-      <AudioController
-        text={slide.text}
-        mode={voiceMode}
-        playing={playing}
-        onEnd={onAudioEnd}
-      />
+      <AudioController text={slide.text} playing={playing} onEnd={onAudioEnd} />
     </div>
   );
 }

@@ -23,3 +23,23 @@ Respond with JSON in exactly this shape:
   ]
 }`;
 }
+
+// Gemini response schema (OpenAPI-subset). Gemini enforces this server-side
+// when generationConfig.responseSchema is set + responseMimeType is JSON.
+export const RESPONSE_SCHEMA = {
+  type: 'object',
+  properties: {
+    slides: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          text: { type: 'string' },
+          imagePrompt: { type: 'string' },
+        },
+        required: ['text', 'imagePrompt'],
+      },
+    },
+  },
+  required: ['slides'],
+};

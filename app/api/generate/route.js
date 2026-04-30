@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
-import { generateStory } from '@/app/lib/openrouter';
-import { generateImage } from '@/app/lib/imageProvider';
+import { generateStory } from '@/app/lib/gemini';
+import { generateImage } from '@/app/lib/imagen';
 import { getMockStory } from '@/app/lib/mockStory';
 import { takeToken, clientIp } from '@/app/lib/rateLimit';
 
 export const runtime = 'nodejs';
-export const maxDuration = 90;
+export const maxDuration = 60;
 
 export async function POST(request) {
   const ip = clientIp(request);
@@ -40,10 +40,12 @@ export async function POST(request) {
   try {
     const slides = await generateStory({ description });
     const images = await Promise.all(
-      slides.map((s) => generateImage({ prompt: s.imagePrompt }).catch((err) => {
-        console.error('image generation failed:', err.message);
-        return { dataUrl: null, error: err.message };
-      }))
+      slides.map((s) =>
+        generateImage({ prompt: s.imagePrompt }).catch((err) => {
+          console.error('image generation failed:', err.message);
+          return { dataUrl: null, error: err.message };
+        })
+      )
     );
     return NextResponse.json({
       slides: slides.map((s, i) => ({
